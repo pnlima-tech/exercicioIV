@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta CEP</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Consulta de CEP</h1>
+
+    <input type="text" id="cep" placeholder="Digite o CEP">
+    <button id="btnPesquisar">Pesquisar</button>
+
+    <div id="resultado"></div>
+
+    <script>
+        $(document).ready(function () {
+
+            $("#btnPesquisar").click(function () {
+
+                let cep = $("#cep").val().replace(/\D/g, '');
+
+                if (cep.length !== 8) {
+                    alert("Digite um CEP válido!");
+                    return;
+                }
+
+                $.ajax({
+                    url: `https://viacep.com.br/ws/${cep}/json/`,
+                    type: "GET",
+                    dataType: "json",
+
+                    success: function (dados) {
+
+                        if (dados.erro) {
+                            $("#resultado")
+                                .html("<p>CEP não encontrado.</p>")
+                                .show();
+                            return;
+                        }
+
+                        $("#resultado").html(`
+                            <h3>Endereço Encontrado</h3>
+                            <p><strong>CEP:</strong> ${dados.cep}</p>
+                            <p><strong>Logradouro:</strong> ${dados.logradouro}</p>
+                            <p><strong>Bairro:</strong> ${dados.bairro}</p>
+                            <p><strong>Cidade:</strong> ${dados.localidade}</p>
+                            <p><strong>Estado:</strong> ${dados.uf}</p>
+                        `).show();
+                    },
+
+                    error: function () {
+                        $("#resultado")
+                            .html("<p>Erro ao consultar o CEP.</p>")
+                            .show();
+                    }
+                });
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>
